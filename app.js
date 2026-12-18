@@ -15,7 +15,10 @@ $('sal').addEventListener('input',calc);
 // forma
 const mo=$('mo'),step=n=>[1,2].forEach(i=>$('s'+i).hidden=i!==n);let last;
 const close=()=>{mo.classList.remove('o');document.body.style.overflow='';last?.focus()};
-A('[data-open]').forEach(b=>b.addEventListener('click',()=>{last=b;tarif=b.dataset.open||'';step(1);mo.classList.add('o');document.body.style.overflow='hidden';mo.querySelector('.x').focus();window.fbq?.('trackCustom','FormOpen')}));
+let sent=false;const open=(b,auto)=>{last=b||document.activeElement;tarif=b?.dataset.open||'';step(1);mo.classList.add('o');document.body.style.overflow='hidden';mo.querySelector('.x').focus();window.fbq?.('trackCustom',auto?'FormAutoOpen':'FormOpen')};
+A('[data-open]').forEach(b=>b.addEventListener('click',()=>open(b)));
+// har 1 daqiqada forma o'zi ochiladi (ochiq bo'lmasa va ariza hali yuborilmagan bo'lsa)
+setInterval(()=>{if(!sent&&!mo.classList.contains('o'))open(null,true)},(C.POPUP_SEC||60)*1000);
 mo.addEventListener('click',e=>{if(e.target===mo||e.target.closest('.x'))close()});
 addEventListener('keydown',e=>{if(!mo.classList.contains('o'))return;if(e.key==='Escape')close();if(e.key==='Tab'){const a=[...mo.querySelectorAll('button,input,a')].filter(x=>x.offsetParent),i=a.indexOf(document.activeElement);if(e.shiftKey?i<=0:i===a.length-1){e.preventDefault();a[e.shiftKey?a.length-1:0].focus()}}});
 const dg=()=>$('ph').value.replace(/\D/g,'').replace(/^998/,'').slice(0,9);
@@ -28,6 +31,6 @@ $('s1').addEventListener('submit',async e=>{e.preventDefault();const n=$('nm').v
   catch{b.disabled=false;$('e3').textContent="Ariza yuborilmadi. Internetni tekshirib, yana bosing yoki @dilfayzadmin ga yozing.";return}
   b.disabled=false;window.fbq?.('track','Lead',{content_name:tarif||'tanlanmagan'})}
  else $('dm').hidden=false;
- e.target.reset();step(2)});
+ sent=true;e.target.reset();step(2)});
 const iv=setInterval(tick,1000);prices();calc();tick();
 })();
